@@ -6,12 +6,12 @@ import datetime
 
 class ND287(object):
 
-    def __init__(self, port):
-        self._enc = self.serial_open(port)
+    def __init__(self, port, baudrate=9600, timeout=None):
+        self._enc = self.serial_open(port, baudrate, timeout)
         return
 
-    def serial_open(self, port):
-        _enc = serial.Serial(port,parity="E",stopbits=2, bytesize=7)
+    def serial_open(self, port, baudrate=9600, timeout=None):
+        _enc = serial.Serial(port, baudrate=baudrate, parity="E", stopbits=2, bytesize=7, timeout=timeout)
         return _enc
 
     def write(self, cmd):
