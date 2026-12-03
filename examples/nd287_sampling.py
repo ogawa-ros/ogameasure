@@ -1,4 +1,4 @@
-"""Record ND 287 position readings and host-side timing to a CSV file."""
+"""Measure consecutive ND 287 requests and save host-side timing to a CSV file."""
 
 import argparse
 import csv
@@ -8,9 +8,9 @@ import numpy as np
 import ogameasure
 
 
-def record(port, baudrate=9600, count=1000, period=0.020, output="nd287.csv"):
-    if count < 2 or period <= 0:
-        raise ValueError("count must be at least 2 and period must be positive")
+def record(port, baudrate=9600, count=1000, output="nd287.csv"):
+    if count < 2:
+        raise ValueError("count must be at least 2")
 
     enc = ogameasure.HEIDENHAIN.ND287(port, baudrate=baudrate, timeout=1)
     starts, durations = [], []
@@ -20,9 +20,7 @@ def record(port, baudrate=9600, count=1000, period=0.020, output="nd287.csv"):
             writer = csv.writer(f)
             writer.writerow(["start_s", "end_s", "position"])
             origin = time.monotonic()
-            deadline = origin
             for _ in range(count):
-                time.sleep(max(0, deadline - time.monotonic()))
                 start = time.monotonic()
                 raw = enc.output_position_display_value()
                 end = time.monotonic()
@@ -32,16 +30,17 @@ def record(port, baudrate=9600, count=1000, period=0.020, output="nd287.csv"):
                 writer.writerow([start - origin, end - origin, position])
                 starts.append(start)
                 durations.append(end - start)
-                deadline = max(deadline + period, end)
     finally:
         enc._enc.close()
 
     intervals = np.diff(starts) * 1000
     durations_ms = np.asarray(durations) * 1000
     for name, values in (("Request interval", intervals), ("Response time", durations_ms)):
-        print(f"{name} [ms]: mean={np.mean(values):.3f}, median={np.median(values):.3f}, "
+        print(f"{name} [ms]: min={np.min(values):.3f}, mean={np.mean(values):.3f}, median={np.median(values):.3f}, "
               f"p99={np.percentile(values, 99):.3f}, max={np.max(values):.3f}")
-    print(f"Response time > {period * 1000:g} ms: {np.count_nonzero(durations_ms > period * 1000)}/{count}")
+    print(f"Average request rate: {1000 / np.mean(intervals):.2f} Hz")
+    print(f"Request interval > 20 ms: {np.count_nonzero(intervals > 20)}/{len(intervals)}")
+    print(f"Response time > 20 ms: {np.count_nonzero(durations_ms > 20)}/{count}")
     print(f"Saved {count} readings to {output}")
 
 
