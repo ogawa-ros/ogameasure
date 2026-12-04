@@ -18,6 +18,7 @@ python = ">=3.12,<3.13"
 # Python 3.12 対応が保証される範囲
 numpy = ">=1.26.4,<3.0"
 pyserial = "^3.5"
+pymodbus = "^3"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0"
