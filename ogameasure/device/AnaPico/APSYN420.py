@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from ..SCPI import scpi
+from ..SCPI.compatibility import ReferenceSourceCompatibility
 
 delay_time = 0.1
 
@@ -17,7 +18,7 @@ class InvalidRangeError(Exception):
     """Raised when the requested value is outside the supported range."""
 
 
-class APSYN420(scpi.scpi_family):
+class APSYN420(ReferenceSourceCompatibility, scpi.scpi_family):
     manufacturer = "ANAPICO"
     product_name = "APSYN420"
     classification = "Signal Generator"
@@ -248,18 +249,6 @@ class APSYN420(scpi.scpi_family):
         if ret not in ("INT", "EXT", "SLAV"):
             raise APSYN420CommandError(f"Unexpected ROSCillator:SOURce? response: {ret}")
         return ret
-
-    def use_internal_reference_source(self) -> None:
-        self.ref_source_set("INT")
-
-    def use_external_reference_source(self) -> None:
-        self.ref_source_set("EXT")
-
-    def reference_source_query(self) -> str:
-        return self.ref_source_query()
-
-    def check_reference_status(self) -> bool:
-        return bool(self.ref_locked_query())
 
     def reset(self) -> None:
         self.com.send("*RST")
