@@ -1,8 +1,8 @@
 from pymodbus.client import ModbusTcpClient
 
 class rs485(object):
-    def __init__(self, ip_address, port):
-        self.client = ModbusTcpClient(ip_address, port=port)
+    def __init__(self, com):
+        self.client = ModbusTcpClient(com.host, port=com.port)
 
         if not self.client.connect():
             print("Connection failed")
