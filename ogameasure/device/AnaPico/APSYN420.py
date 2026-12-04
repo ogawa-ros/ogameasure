@@ -249,6 +249,18 @@ class APSYN420(scpi.scpi_family):
             raise APSYN420CommandError(f"Unexpected ROSCillator:SOURce? response: {ret}")
         return ret
 
+    def use_internal_reference_source(self) -> None:
+        self.ref_source_set("INT")
+
+    def use_external_reference_source(self) -> None:
+        self.ref_source_set("EXT")
+
+    def reference_source_query(self) -> str:
+        return self.ref_source_query()
+
+    def check_reference_status(self) -> bool:
+        return bool(self.ref_locked_query())
+
     def reset(self) -> None:
         self.com.send("*RST")
 
