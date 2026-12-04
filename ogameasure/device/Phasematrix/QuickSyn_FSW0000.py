@@ -1,6 +1,5 @@
 import time
 from ..SCPI import scpi
-from ..SCPI.compatibility import ReferenceSourceCompatibility
 
 # main class
 # ==========
@@ -8,7 +7,7 @@ from ..SCPI.compatibility import ReferenceSourceCompatibility
 delay_time = 0.1
 
 
-class FSW0000(ReferenceSourceCompatibility, scpi.scpi_family):
+class FSW0000(scpi.scpi_family):
     manufacturer = "Phase Matrix"
     product_name = "QuickSyn FSW Series"
     classification = "Signal Generator"
@@ -252,12 +251,15 @@ class FSW0000(ReferenceSourceCompatibility, scpi.scpi_family):
             ret = -1
         return ret
 
-    def ref_source_set(self, source):
-        if source not in ("INT", "EXT"):
-            raise ValueError('source must be "INT" or "EXT".')
-        self.com.send("ROSC:SOUR %s" % source)
+    def use_internal_reference_source(self):
+        self.com.send("ROSC:SOUR INT")
+        return
 
-    def ref_source_query(self):
+    def use_external_reference_source(self):
+        self.com.send("ROSC:SOUR EXT")
+        return
+
+    def reference_source_query(self):
         self.com.send("ROSC:SOUR?\n")
         time.sleep(delay_time)
         ret = self.com.readline().strip()
@@ -269,9 +271,6 @@ class FSW0000(ReferenceSourceCompatibility, scpi.scpi_family):
         ret_10 = int(ret.strip(), 16)
         ret_bit = bin(ret_10).strip()
         return ret_bit
-
-    def ref_locked_query(self):
-        return int(self.check_status()[-1])
 
     def close(self):
         self.com.close()
