@@ -209,13 +209,16 @@ class APSYN420(scpi.scpi_family):
     def ref_ext_freq_query(self) -> float:
         return float(self._query(":ROSCillator:EXTernal:FREQuency?"))
 
-    def ref_locked_query(self) -> int:
+    def check_reference_lock_status(self) -> bool:
+        """Return whether the synthesizer is locked to its external reference."""
         ret = self._query(":ROSCillator:LOCKed?")
-        if ret == "1":
-            return 1
-        if ret == "0":
-            return 0
+        if ret.upper() in ("1", "ON"):
+            return True
+        if ret.upper() in ("0", "OFF"):
+            return False
         raise APSYN420CommandError(f"Unexpected ROSCillator:LOCKed? response: {ret}")
+
+    ref_locked_query = check_reference_lock_status
 
     def ref_output_on(self) -> None:
         self.com.send(":ROSCillator:OUTPut ON")
@@ -243,11 +246,19 @@ class APSYN420(scpi.scpi_family):
             )
         self.com.send(":ROSCillator:SOURce %s" % allowed[source])
 
-    def ref_source_query(self) -> str:
+    def reference_source_query(self) -> str:
         ret = self._query(":ROSCillator:SOURce?")
         if ret not in ("INT", "EXT", "SLAV"):
             raise APSYN420CommandError(f"Unexpected ROSCillator:SOURce? response: {ret}")
         return ret
+
+    ref_source_query = reference_source_query
+
+    def use_internal_reference_source(self) -> None:
+        self.ref_source_set("INT")
+
+    def use_external_reference_source(self) -> None:
+        self.ref_source_set("EXT")
 
     def reset(self) -> None:
         self.com.send("*RST")
