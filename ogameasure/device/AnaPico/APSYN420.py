@@ -210,10 +210,11 @@ class APSYN420(scpi.scpi_family):
         return float(self._query(":ROSCillator:EXTernal:FREQuency?"))
 
     def check_reference_status(self) -> bool:
+        """Return whether the synthesizer is locked to its external reference."""
         ret = self._query(":ROSCillator:LOCKed?")
-        if ret == "1":
+        if ret.upper() in ("1", "ON"):
             return True
-        if ret == "0":
+        if ret.upper() in ("0", "OFF"):
             return False
         raise APSYN420CommandError(f"Unexpected ROSCillator:LOCKed? response: {ret}")
 
